@@ -1,0 +1,136 @@
+<div align="center">
+
+<img src="https://pragmenta.ai/docs/logo.svg" alt="Pragmenta" width="76" height="84" />
+
+# Pragmenta CLI
+
+**Терминальный AI-агент, фоновый демон и Remote Control с iPhone и Web.**  
+*Cross-platform terminal agent & encrypted Remote Control daemon for Pragmenta.*
+
+[![Release](https://img.shields.io/badge/release-v1.0.0-026efd?style=flat-square)](https://pragmenta.ai/dl/cli/manifest.json)
+[![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-009dfd?style=flat-square)](#установка--installation)
+[![Auth](https://img.shields.io/badge/auth-RFC%209449%20DPoP%20P--256-16a34a?style=flat-square)](SECURITY.md)
+[![Signing](https://img.shields.io/badge/releases-Ed25519%20signed-0ea5e9?style=flat-square)](SECURITY.md)
+
+[Сайт](https://pragmenta.ai) · [Документация](https://pragmenta.ai/docs) · [Безопасность](SECURITY.md) · [Releases](https://pragmenta.ai/dl/cli/manifest.json)
+
+</div>
+
+---
+
+## Что это
+
+**Pragmenta CLI** — один статический бинарник без внешних зависимостей (Go, `CGO_ENABLED=0`) для Linux, macOS и Windows (`amd64` / `arm64`).
+
+Он решает две задачи:
+1. **Интерактивный терминал (`pragmenta`) и headless-режим (`pragmenta -p`)** с потоковым Markdown, diff-карточками, деревьями workflow и подтверждением опасных операций прямо в консоли.
+2. **Remote Control (`pragmenta daemon`)** — исходящий TLS WebSocket туннель без единого открытого порта на вашей машине. Вы можете начать задачу на ноутбуке или VPS и продолжить её с iPhone или из браузера `https://pragmenta.ai/c/<threadId>` в реальном времени.
+
+> **English summary:** Single static binary for Linux, macOS, and Windows (`amd64` / `arm64`) providing an interactive TUI, scriptable `-p` headless mode, and an outbound-only WSS Remote Control daemon bound to your machine with P-256 ES256 DPoP (RFC 9449) and Ed25519-signed self-updates.
+
+---
+
+## Установка / Installation
+
+### Linux & macOS
+
+```sh
+curl -fsSL https://pragmenta.ai/install.sh | sh
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://pragmenta.ai/install.ps1 | iex
+```
+
+### Homebrew (macOS & Linux)
+
+```sh
+brew tap gaychukovk/pragmenta-cli https://github.com/gaychukovk/pragmenta-cli
+brew install pragmenta
+```
+
+После установки привяжите устройство через QR-код или короткий код `PRAG-XXXX`:
+
+```sh
+pragmenta login
+pragmenta
+```
+
+---
+
+## Ключевые возможности
+
+- **Один бинарник, 0 зависимостей** — запускается на голом Debian/Ubuntu/Alpine VPS, macOS Apple Silicon/Intel и Windows 10/11 без Node.js, Python и Docker.
+- **Живое зеркалирование (Remote Control)** — сообщения, отправленные с iPhone или Web, отображаются в открытом терминале в реальном времени; карточки подтверждения (`[Y] Разрешить / [A] Всегда / [N] Отказать`) синхронизируются мгновенно.
+- **Устойчивый туннель** — двусторонний heartbeat каждые 15 секунд, экспоненциальный reconnect с jitter и 120-секундный кэш идемпотентности `callId` защищают от «тихого зависания» и повторного выполнения команд при обрыве связи.
+- **Нативные системные службы** — `systemd` (system/user) на Linux, `launchd` на macOS, Windows Service SCM на Windows.
+- **Криптографическое самообновление** — `pragmenta update` проверяет подпись Ed25519 файла `SHA256SUMS.sig` встроенным открытым ключом и сверяет SHA-256 бинарника перед атомарной заменой.
+
+---
+
+## Безопасность и модель прав
+
+| Механизм | Реализация |
+|---|---|
+| Привязка к устройству | RFC 9449 **DPoP** на ключе ECDSA **P-256** (`ES256`, raw 64-byte `r\|\|s`), `jkt` (RFC 7638) + `ath` SHA-256 |
+| Сетевая поверхность | **0 открытых портов**: только исходящий `wss://pragmenta.ai/...` по TLS |
+| Режим `read` | Локальный отказ всех изменяющих операций и `pty_exec` прямо на хосте (defense-in-depth) |
+| Режим `workspace` | Каноническая проверка `EvalSymlinks` в пределах `allowedRoots` (защита от symlink-escape) |
+| Режим `full` | Полный доступ на выделенных VPS / dev-машинах с резервными копиями `.bak` и журналом аудита |
+| Редактирование логов | Автоматическое маскирование токенов (`sk-`, `ghp_`, `Bearer`, `PragDevice`, `PRIVATE KEY`) |
+| Подпись релизов | **Ed25519** подпись `SHA256SUMS.sig`, проверяемая при каждом `pragmenta update` |
+
+Подробная инструкция по ручной проверке бинарников и политике раскрытия уязвимостей приведена в [SECURITY.md](SECURITY.md).
+
+---
+
+## Команды
+
+| Команда | Назначение |
+|---|---|
+| `pragmenta` | Интерактивный Bubble Tea TUI в текущем каталоге с автоподключением туннеля |
+| `pragmenta login [--name ...] [--mode read\|workspace\|full]` | Привязка устройства через QR-код / `PRAG-XXXX` и установка демона |
+| `pragmenta -p "<запрос>" [--json] [--model ...] [--thread <id>]` | Неинтерактивный режим для скриптов и CI (чистый текст или NDJSON) |
+| `pragmenta remote` | Статус Remote Control, QR-код и прямая ссылка `https://pragmenta.ai/c/<id>` |
+| `pragmenta daemon install\|uninstall\|start\|stop\|status\|logs\|run` | Управление фоновой службой (`systemd` / `launchd` / Windows Service) |
+| `pragmenta status [--json]` | Состояние авторизации, демона, туннеля и квоты аккаунта |
+| `pragmenta doctor [--json]` | Диагностика сети, TLS/WSS, DPoP ключа, PTY, git, RAM/диска и графики терминала |
+| `pragmenta update [--check]` | Самообновление с проверкой Ed25519 подписи и SHA-256 |
+| `pragmenta version [--json]` | Информация о сборке и ID ключа подписи |
+| `pragmenta logout` | Остановка демона и удаление локальных ключей и токена |
+| `pragmenta uninstall --yes` | Полное удаление службы, конфигурации и бинарника |
+
+### Slash-команды внутри TUI
+
+`/remote` · `/mode` · `/cloud` · `/model` · `/chats` · `/limits` · `/workflow` · `/clear` · `/disconnect` · `/help` · `/exit`
+
+---
+
+## Архитектура
+
+```text
+  iPhone / Web (https://pragmenta.ai/c/<threadId>)
+                       │
+                       ▼  HTTPS / SSE
+              Pragmenta Cloud API
+                       ▲
+                       │  Outbound TLS WSS (0 open ports)
+                       │  Auth: PragDevice + RFC 9449 ES256 DPoP
+                       │
+      ┌────────────────┴────────────────┐
+      │   pragmenta daemon (background) │  ◄── local Unix socket / loopback IPC
+      │   • Heartbeat 15s + idempotency │                  │
+      │   • Local read/workspace guard  │       pragmenta TUI / -p CLI
+      │   • PTY / fs_* / grep / glob    │
+      └─────────────────────────────────┘
+```
+
+---
+
+## Лицензия / Binary Distribution Notice
+
+Этот репозиторий предназначен для публичного распространения подписанных бинарных релизов, установщиков (`install.sh`, `install.ps1`) и Homebrew-формулы (`Formula/pragmenta.rb`) для **Pragmenta CLI**.
+
+Pragmenta CLI распространяется как проприетарное ПО с закрытым исходным кодом (All Rights Reserved, © Pragmenta). Использование бинарных файлов регулируется условиями использования на [https://pragmenta.ai](https://pragmenta.ai). Документация и справочник API доступны на [https://pragmenta.ai/docs](https://pragmenta.ai/docs).

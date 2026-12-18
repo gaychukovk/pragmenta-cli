@@ -1,0 +1,101 @@
+#!/bin/sh
+# Pragmenta CLI installer for Linux & macOS (amd64 / arm64)
+# Usage: curl -fsSL https://pragmenta.ai/install.sh | sh
+set -eu
+
+BASE_URL="${PRAGMENTA_DL_URL:-https://pragmenta.ai/dl/cli}"
+MANIFEST_URL="${BASE_URL}/manifest.json"
+VERSION="${PRAGMENTA_VERSION:-}"
+
+info() { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
+err()  { printf '\033[1;31merror:\033[0m %s\n' "$1" >&2; exit 1; }
+
+need_cmd() {
+  command -v "$1" >/dev/null 2>&1 || err "не найдена утилита '$1'"
+}
+
+need_cmd uname
+if command -v curl >/dev/null 2>&1; then
+  FETCH="curl -fsSL"
+elif command -v wget >/dev/null 2>&1; then
+  FETCH="wget -qO-"
+else
+  err "требуется curl или wget"
+fi
+
+OS_RAW="$(uname -s | tr '[:upper:]' '[:lower:]')"
+case "$OS_RAW" in
+  linux*)  OS="linux" ;;
+  darwin*) OS="darwin" ;;
+  *)       err "неподдерживаемая ОС: $OS_RAW (для Windows используйте install.ps1)" ;;
+esac
+
+ARCH_RAW="$(uname -m)"
+case "$ARCH_RAW" in
+  x86_64|amd64)   ARCH="amd64" ;;
+  arm64|aarch64)  ARCH="arm64" ;;
+  *)              err "неподдерживаемая архитектура: $ARCH_RAW" ;;
+esac
+
+TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t pragmenta-install)"
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+
+if [ -z "$VERSION" ]; then
+  info "Определяю последнюю версию Pragmenta CLI..."
+  MANIFEST="$($FETCH "$MANIFEST_URL")" || err "не удалось скачать $MANIFEST_URL"
+  VERSION="$(printf '%s' "$MANIFEST" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+  [ -n "$VERSION" ] || err "не удалось прочитать версию из manifest.json"
+fi
+VERSION="${VERSION#v}"
+
+BIN_NAME="pragmenta-${OS}-${ARCH}"
+RELEASE_BASE="${BASE_URL}/v${VERSION}"
+BIN_URL="${RELEASE_BASE}/${BIN_NAME}"
+SUMS_URL="${RELEASE_BASE}/SHA256SUMS"
+
+info "Скачиваю Pragmenta CLI v${VERSION} (${OS}/${ARCH})..."
+$FETCH "$BIN_URL" > "${TMP_DIR}/${BIN_NAME}" || err "не удалось скачать ${BIN_URL}"
+$FETCH "$SUMS_URL" > "${TMP_DIR}/SHA256SUMS" || err "не удалось скачать ${SUMS_URL}"
+
+EXPECTED_SHA="$(awk -v f="$BIN_NAME" '$2 == f || $2 == ("*" f) { print $1; exit }' "${TMP_DIR}/SHA256SUMS")"
+[ -n "$EXPECTED_SHA" ] || err "контрольная сумма для ${BIN_NAME} не найдена в SHA256SUMS"
+
+if command -v sha256sum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(sha256sum "${TMP_DIR}/${BIN_NAME}" | awk '{print $1}')"
+elif command -v shasum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(shasum -a 256 "${TMP_DIR}/${BIN_NAME}" | awk '{print $1}')"
+else
+  err "не найдена утилита sha256sum или shasum для проверки целостности"
+fi
+
+if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+  err "SHA-256 не совпал! Ожидалось: ${EXPECTED_SHA}, получено: ${ACTUAL_SHA}"
+fi
+info "Контрольная сумма SHA-256 подтверждена."
+
+INSTALL_DIR="${PRAGMENTA_INSTALL_DIR:-}"
+if [ -z "$INSTALL_DIR" ]; then
+  if [ -w "/usr/local/bin" ] || [ "$(id -u)" -eq 0 ]; then
+    INSTALL_DIR="/usr/local/bin"
+  else
+    INSTALL_DIR="${HOME}/.local/bin"
+  fi
+fi
+
+mkdir -p "$INSTALL_DIR"
+TARGET="${INSTALL_DIR}/pragmenta"
+chmod 0755 "${TMP_DIR}/${BIN_NAME}"
+mv "${TMP_DIR}/${BIN_NAME}" "$TARGET"
+
+info "Установлено в ${TARGET}"
+"$TARGET" version || true
+
+case ":${PATH}:" in
+  *":${INSTALL_DIR}:"*) ;;
+  *)
+    printf '\nДобавьте в PATH (например в ~/.bashrc или ~/.zshrc):\n'
+    printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
+    ;;
+esac
+
+printf '\nСледующий шаг:\n  pragmenta login\n\n'
