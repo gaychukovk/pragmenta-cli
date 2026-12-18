@@ -75,13 +75,20 @@ info "Контрольная сумма SHA-256 подтверждена."
 
 INSTALL_DIR="${PRAGMENTA_INSTALL_DIR:-}"
 if [ -z "$INSTALL_DIR" ]; then
-  if [ -w "/usr/local/bin" ] || [ "$(id -u)" -eq 0 ]; then
+  if [ "$(id -u)" -eq 0 ] || { [ -d "/usr/local/bin" ] && [ -w "/usr/local/bin" ]; }; then
     INSTALL_DIR="/usr/local/bin"
-  else
+  elif [ -d "/opt/homebrew/bin" ] && [ -w "/opt/homebrew/bin" ]; then
+    INSTALL_DIR="/opt/homebrew/bin"
+  elif [ -d "${HOME}/.local/bin" ] || { [ ! -e "${HOME}/.local/bin" ] && [ ! -L "${HOME}/.local/bin" ]; }; then
     INSTALL_DIR="${HOME}/.local/bin"
+  else
+    INSTALL_DIR="${HOME}/.pragmenta/bin"
   fi
 fi
 
+if { [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; } && [ ! -d "$INSTALL_DIR" ]; then
+  err "${INSTALL_DIR} существует, но это файл или битая ссылка, а не папка. Удалите его или задайте PRAGMENTA_INSTALL_DIR."
+fi
 mkdir -p "$INSTALL_DIR"
 TARGET="${INSTALL_DIR}/prg"
 ALIAS_TARGET="${INSTALL_DIR}/pragmenta"
