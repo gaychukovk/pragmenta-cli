@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://pragmenta.ai/docs/logo.svg" alt="Pragmenta" width="76" height="84" />
+<img src="https://pragmenta.ai/assets/pragmenta-wordmark.svg" alt="Pragmenta" height="34" />
 
 # Pragmenta CLI (`prg`)
 
@@ -12,7 +12,11 @@
 [![Auth](https://img.shields.io/badge/auth-RFC%209449%20DPoP%20P--256-16a34a?style=flat-square)](SECURITY.md)
 [![Signing](https://img.shields.io/badge/releases-Ed25519%20signed-0ea5e9?style=flat-square)](SECURITY.md)
 
-[Сайт](https://pragmenta.ai) · [Документация](https://pragmenta.ai/docs) · [Безопасность](SECURITY.md) · [Releases](https://pragmenta.ai/dl/cli/manifest.json)
+[Сайт](https://pragmenta.ai) · [Документация](https://pragmenta.ai/docs) · [Безопасность](SECURITY.md) · [Manifest](https://pragmenta.ai/dl/cli/manifest.json)
+
+<br />
+
+<img src="https://pragmenta.ai/docs/img/cli-tui.webp" alt="Pragmenta CLI (prg) terminal with pixel mascot and live diff" width="840" />
 
 </div>
 
@@ -20,11 +24,11 @@
 
 ## Что это
 
-**Pragmenta CLI** — один статический бинарник без внешних зависимостей (Go, `CGO_ENABLED=0`) для Linux, macOS и Windows (`amd64` / `arm64`).
+**Pragmenta CLI (`prg`)**: один статический бинарник без внешних зависимостей (Go, `CGO_ENABLED=0`) для Linux, macOS и Windows (`amd64` / `arm64`). Работает из России без VPN, через VPN и с зарубежных серверов.
 
 Он решает две задачи:
-1. **Интерактивный терминал (`prg`) и headless-режим (`prg -p`)** с потоковым Markdown, diff-карточками, деревьями workflow и подтверждением опасных операций прямо в консоли.
-2. **Remote Control (`prg daemon`)** — исходящий TLS WebSocket туннель без единого открытого порта на вашей машине. Вы можете начать задачу на ноутбуке или VPS и продолжить её с iPhone или из браузера `https://pragmenta.ai/c/<threadId>` в реальном времени.
+1. **Интерактивный терминал (`prg`) и скриптовый режим (`prg -p`)**: пиксельный маскот, потоковый вывод, цветные diff-карточки, деревья workflow и подтверждение опасных команд прямо в консоли.
+2. **Remote Control (`prg daemon`)**: исходящий TLS WebSocket туннель без единого открытого порта на вашей машине. Вы можете начать задачу на ноутбуке или VPS и продолжить её с iPhone или из браузера `https://pragmenta.ai/c/<threadId>` в реальном времени.
 
 > **English summary:** Single static binary for Linux, macOS, and Windows (`amd64` / `arm64`) providing an interactive TUI, scriptable `-p` headless mode, and an outbound-only WSS Remote Control daemon bound to your machine with P-256 ES256 DPoP (RFC 9449) and Ed25519-signed self-updates.
 
@@ -51,7 +55,7 @@ brew tap gaychukovk/pragmenta-cli https://github.com/gaychukovk/pragmenta-cli
 brew install pragmenta
 ```
 
-После установки основная команда — `prg` (алиас `pragmenta` также поддерживается). Привяжите устройство через QR-код или короткий код `PRAG-XXXX`:
+После установки основная команда: `prg` (алиас `pragmenta` создаётся автоматически). Привяжите устройство по ссылке, коду `PRAG-XXXX` или QR-коду:
 
 ```sh
 prg login
@@ -62,11 +66,11 @@ prg
 
 ## Ключевые возможности
 
-- **Один бинарник, 0 зависимостей** — запускается на голом Debian/Ubuntu/Alpine VPS, macOS Apple Silicon/Intel и Windows 10/11 без Node.js, Python и Docker.
-- **Живое зеркалирование (Remote Control)** — сообщения, отправленные с iPhone или Web, отображаются в открытом терминале в реальном времени; карточки подтверждения (`[Y] Разрешить / [A] Всегда / [N] Отказать`) синхронизируются мгновенно.
-- **Устойчивый туннель** — двусторонний heartbeat каждые 15 секунд, экспоненциальный reconnect с jitter и 120-секундный кэш идемпотентности `callId` защищают от «тихого зависания» и повторного выполнения команд при обрыве связи.
-- **Нативные системные службы** — `systemd` (system/user) на Linux, `launchd` на macOS, Windows Service SCM на Windows.
-- **Криптографическое самообновление** — `prg update` проверяет подпись Ed25519 файла `SHA256SUMS.sig` встроенным открытым ключом и сверяет SHA-256 бинарника перед атомарной заменой.
+- **Один бинарник, 0 зависимостей**: запускается на голом Debian/Ubuntu/Alpine VPS, macOS Apple Silicon/Intel и Windows 10/11 без Node.js, Python и Docker.
+- **Живое зеркалирование (Remote Control)**: сообщения, отправленные с iPhone или Web, отображаются в открытом терминале в реальном времени; карточки подтверждения (`[Y] Разрешить / [A] Всегда / [N] Отказать`) синхронизируются мгновенно.
+- **Устойчивый туннель**: двусторонний heartbeat каждые 15 секунд, экспоненциальный reconnect с jitter и 120-секундный кэш идемпотентности `callId` защищают от тихого зависания и повторного выполнения команд при обрыве связи.
+- **Нативные системные службы**: `systemd` (system/user) на Linux, `launchd` на macOS, Windows Service SCM на Windows.
+- **Криптографическое самообновление**: `prg update` проверяет подпись Ed25519 файла `SHA256SUMS.sig` встроенным открытым ключом и сверяет SHA-256 бинарника перед атомарной заменой.
 
 ---
 
