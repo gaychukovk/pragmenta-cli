@@ -1,26 +1,26 @@
 class Pragmenta < Formula
   desc "Pragmenta CLI — terminal AI agent & encrypted Remote Control daemon"
   homepage "https://pragmenta.ai"
-  version "1.2.0"
+  version "1.2.1"
   license :cannot_represent
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://pragmenta.ai/dl/cli/v1.2.0/pragmenta-darwin-arm64"
-      sha256 "acc4f616fbc52099018f44f5e2a7f0cfbcd59ed579a2806c28d065dc92ce1ccf"
+      url "https://pragmenta.ai/dl/cli/v1.2.1/pragmenta-darwin-arm64"
+      sha256 "5a30efc8aade56b5e8c439a9b7c9ee8c1286786e4960456cb1deb9ce22d0d076"
     else
-      url "https://pragmenta.ai/dl/cli/v1.2.0/pragmenta-darwin-amd64"
-      sha256 "fa3012cf3bd986da9ea45de06adc96fd9a74019e18d8e3980ef6fcba579470af"
+      url "https://pragmenta.ai/dl/cli/v1.2.1/pragmenta-darwin-amd64"
+      sha256 "a3cf22c0d3fcf6b06be978675b372cd747712cd5262f8b5ef4d7ad614a42b71f"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://pragmenta.ai/dl/cli/v1.2.0/pragmenta-linux-arm64"
-      sha256 "0cc7bedde9ee7e33abee7e1068576543099fa97383873dcd774ae41287776b49"
+      url "https://pragmenta.ai/dl/cli/v1.2.1/pragmenta-linux-arm64"
+      sha256 "dc08df36b99db29c714f045b044a2b5c46594d5f230f948bda4f82c05844379e"
     else
-      url "https://pragmenta.ai/dl/cli/v1.2.0/pragmenta-linux-amd64"
-      sha256 "bffad2989cad024db4e08d941905604dc52fb36f983cc82a27bd451957d7a5d3"
+      url "https://pragmenta.ai/dl/cli/v1.2.1/pragmenta-linux-amd64"
+      sha256 "e98769a30f2bd64a5e011bba17afef5b328f7ed896efb0fe34313ca6bbc3cf75"
     end
   end
 
