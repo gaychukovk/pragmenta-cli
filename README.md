@@ -109,8 +109,8 @@ prg
 
 ### Slash-команды и клавиши внутри TUI
 
-- Команды: `/usage` (`/limits`) · `/remote` · `/mode` · `/model` · `/effort` · `/workflow` · `/chats` · `/cloud` · `/clear` · `/disconnect` · `/help` · `/exit`
-- Удобства ввода: автосворачивание больших вставок `[Pasted text #1 +N lines]`, выбор файлов через `@файл`, переключение прав `Shift+Tab`, раскрытие агентов `workflow` по `Ctrl+T`, история `↑/↓` и возврат черновика после `Ctrl+C`.
+- Команды: `/usage` (`/limits`) · `/remote` · `/mode` · `/model` · `/effort` · `/workflow` · `/update` · `/chats` · `/cloud` · `/clear` · `/disconnect` · `/help` · `/exit`
+- Удобства ввода: автосворачивание больших вставок `[Pasted text #1 +N lines]`, выбор файлов через `@файл`, переключение прав `Shift+Tab`, раскрытие агентов `workflow` по `Ctrl+T`, история `↑/↓`, возврат черновика после `Ctrl+C` и фоновое уведомление о новых версиях (`PRAGMENTA_NO_UPDATE_CHECK=1` для отключения).
 
 ---
 
