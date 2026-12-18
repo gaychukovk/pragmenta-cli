@@ -92,8 +92,12 @@ fi
 mkdir -p "$INSTALL_DIR"
 TARGET="${INSTALL_DIR}/prg"
 ALIAS_TARGET="${INSTALL_DIR}/pragmenta"
-chmod 0755 "${TMP_DIR}/${BIN_NAME}"
-mv "${TMP_DIR}/${BIN_NAME}" "$TARGET"
+STAGE_TARGET="${TARGET}.tmp.$$"
+
+# Atomic same-filesystem install: prevents ETXTBSY ("Text file busy") on Linux/VPS if prg daemon is running.
+cp "${TMP_DIR}/${BIN_NAME}" "$STAGE_TARGET"
+chmod 0755 "$STAGE_TARGET"
+mv -f "$STAGE_TARGET" "$TARGET"
 ln -sf "$TARGET" "$ALIAS_TARGET" 2>/dev/null || true
 
 info "Установлено в ${TARGET} (алиас: ${ALIAS_TARGET})"
@@ -102,8 +106,24 @@ info "Установлено в ${TARGET} (алиас: ${ALIAS_TARGET})"
 case ":${PATH}:" in
   *":${INSTALL_DIR}:"*) ;;
   *)
-    printf '\nДобавьте в PATH (например в ~/.bashrc или ~/.zshrc):\n'
-    printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
+    PATH_LINE="export PATH=\"${INSTALL_DIR}:\$PATH\" # Pragmenta CLI"
+    UPDATED_RC=""
+    for rc in "${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile"; do
+      if [ -f "$rc" ] && [ -w "$rc" ]; then
+        if ! grep -Fq "$INSTALL_DIR" "$rc" 2>/dev/null; then
+          printf '\n%s\n' "$PATH_LINE" >> "$rc"
+          UPDATED_RC="$rc"
+        fi
+        break
+      fi
+    done
+    if [ -n "$UPDATED_RC" ]; then
+      info "Добавлено в PATH в ${UPDATED_RC}. Для текущей вкладки терминала выполните:"
+      printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
+    else
+      printf '\nДобавьте в PATH (например в ~/.bashrc или ~/.zshrc):\n'
+      printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
+    fi
     ;;
 esac
 
