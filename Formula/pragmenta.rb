@@ -7,20 +7,20 @@ class Pragmenta < Formula
   on_macos do
     if Hardware::CPU.arm?
       url "https://pragmenta.ai/dl/cli/v1.0.0/pragmenta-darwin-arm64"
-      sha256 "79a7a21d9f2da5d78f0f0b2acfb109325662819b5b09640a0585a7ba914ef70c"
+      sha256 "dc19bed9932e1dc8a2d311c746db9480e713551b3fe9847b35efd6ed219669d8"
     else
       url "https://pragmenta.ai/dl/cli/v1.0.0/pragmenta-darwin-amd64"
-      sha256 "039cad0b0c5dd676e181b1c9f8a3676a39831e597a2265a523dea5efb8da5795"
+      sha256 "7b4db1b42612ceadd4e0e311bb31a0f079c601ec210a6a1072d7a038a12d0182"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
       url "https://pragmenta.ai/dl/cli/v1.0.0/pragmenta-linux-arm64"
-      sha256 "e81eb2299046de509e8c8c14c7a7af5c99a6d3c7d25939c9237988c40ec3bf19"
+      sha256 "30bed112dc460674aae2c884b1e6a400e9e01815c5965c5be2ef8c2de9c70eb9"
     else
       url "https://pragmenta.ai/dl/cli/v1.0.0/pragmenta-linux-amd64"
-      sha256 "c64678b5de5032504d7db6137b1651ae486dd1facddb0389aeb78f36b820ceab"
+      sha256 "2285bea07d38dfbc7b4dc9b8393c8b202253ff693e437984cb7dbe9ba94492fe"
     end
   end
 

@@ -16,7 +16,7 @@
 
 <br />
 
-<img src="https://pragmenta.ai/docs/img/cli-tui.webp" alt="Pragmenta CLI (prg) terminal with pixel mascot and live diff" width="840" />
+<img src="https://pragmenta.ai/docs/img/cli-tui.webp" alt="Pragmenta CLI (prg) interactive terminal with diff and live approval" width="840" />
 
 </div>
 
@@ -27,7 +27,7 @@
 **Pragmenta CLI (`prg`)**: один статический бинарник без внешних зависимостей (Go, `CGO_ENABLED=0`) для Linux, macOS и Windows (`amd64` / `arm64`). Работает из России без VPN, через VPN и с зарубежных серверов.
 
 Он решает две задачи:
-1. **Интерактивный терминал (`prg`) и скриптовый режим (`prg -p`)**: пиксельный маскот, потоковый вывод, цветные diff-карточки, деревья workflow и подтверждение опасных команд прямо в консоли.
+1. **Интерактивный терминал (`prg`) и скриптовый режим (`prg -p`)**: поле ввода чата с автодополнением slash-команд, потоковый вывод, цветные diff-карточки, деревья workflow и подтверждение опасных команд прямо в консоли.
 2. **Remote Control (`prg daemon`)**: исходящий TLS WebSocket туннель без единого открытого порта на вашей машине. Вы можете начать задачу на ноутбуке или VPS и продолжить её с iPhone или из браузера `https://pragmenta.ai/c/<threadId>` в реальном времени.
 
 > **English summary:** Single static binary for Linux, macOS, and Windows (`amd64` / `arm64`) providing an interactive TUI, scriptable `-p` headless mode, and an outbound-only WSS Remote Control daemon bound to your machine with P-256 ES256 DPoP (RFC 9449) and Ed25519-signed self-updates.
