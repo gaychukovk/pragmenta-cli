@@ -7,7 +7,7 @@
 **Терминальный AI-агент, фоновый демон и Remote Control с iPhone и Web.**  
 *Cross-platform terminal agent & encrypted Remote Control daemon for Pragmenta.*
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-026efd?style=flat-square)](https://pragmenta.ai/dl/cli/manifest.json)
+[![Release](https://img.shields.io/badge/release-v1.3.1-026efd?style=flat-square)](https://pragmenta.ai/dl/cli/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-009dfd?style=flat-square)](#установка--installation)
 [![Auth](https://img.shields.io/badge/auth-RFC%209449%20DPoP%20P--256-16a34a?style=flat-square)](SECURITY.md)
 [![Signing](https://img.shields.io/badge/releases-Ed25519%20signed-0ea5e9?style=flat-square)](SECURITY.md)
@@ -67,10 +67,11 @@ prg
 ## Ключевые возможности
 
 - **Один бинарник, 0 зависимостей**: запускается на голом Debian/Ubuntu/Alpine VPS, macOS Apple Silicon/Intel и Windows 10/11 без Node.js, Python и Docker.
-- **Живое зеркалирование (Remote Control)**: сообщения, отправленные с iPhone или Web, отображаются в открытом терминале в реальном времени; карточки подтверждения (`[Y] Разрешить / [A] Всегда / [N] Отказать`) синхронизируются мгновенно.
-- **Устойчивый туннель**: двусторонний heartbeat каждые 15 секунд, экспоненциальный reconnect с jitter и 120-секундный кэш идемпотентности `callId` защищают от тихого зависания и повторного выполнения команд при обрыве связи.
-- **Нативные системные службы**: `systemd` (system/user) на Linux, `launchd` на macOS, Windows Service SCM на Windows.
-- **Криптографическое самообновление**: `prg update` проверяет подпись Ed25519 файла `SHA256SUMS.sig` встроенным открытым ключом и сверяет SHA-256 бинарника перед атомарной заменой.
+- **Трёхсторонняя живая синхронизация (`CLI <-> Web <-> iOS`)**: модель, режим размышлений (`fast`/`high`/`max`), права доступа (`read`/`workspace`/`full`), рабочая папка, новые чаты, сообщения и вложения (`[Image: ...]` / `[File: ...]` со ссылками) синхронизируются в обе стороны в реальном времени.
+- **Очередь сообщений и «Отправить сейчас»**: пока агент работает, новые сообщения встают в очередь по `Enter`, уходят сами после завершения хода или отправляются немедленно в текущую работу по `Tab`, `Ctrl+Y`, `/now` или из меню `/queue` (`↑` возвращает черновик из очереди).
+- **Устойчивый туннель и офлайн-защита**: двусторонний heartbeat каждые 15 секунд, TLS-level Happy Eyeballs по RU/EU-краям, кэш идемпотентности `callId` и автоматическая блокировка отправки на Web/iOS, если привязанное устройство ушло в офлайн.
+- **Нативные системные службы**: `systemd` (system/user) на Linux, `launchd` на macOS, Windows Service SCM на Windows. Закрытие терминала (`Ctrl+C` / `Cmd+Q`) не разрывает связь.
+- **Криптографическое самообновление**: мгновенное уведомление о новой версии прямо в терминале (из `/cli/bootstrap` + перепроверка каждые 10 минут); `prg update` / `/update` проверяет Ed25519 подпись `SHA256SUMS.sig` и SHA-256 бинарника перед атомарной заменой и перезапуском демона.
 
 ---
 
@@ -95,6 +96,7 @@ prg
 | Команда | Назначение |
 |---|---|
 | `prg` | Интерактивный Bubble Tea TUI в текущем каталоге с автоподключением туннеля |
+| `prg --resume [поиск]` (`-r`) | Интерактивный список предыдущих чатов с живым поиском и выбором стрелками |
 | `prg login [--name ...] [--mode read\|workspace\|full]` | Привязка устройства через QR-код / `PRAG-XXXX` и установка демона |
 | `prg -p "<запрос>" [--json] [--model ...] [--thread <id>]` | Неинтерактивный режим для скриптов и CI (чистый текст или NDJSON) |
 | `prg remote` | Статус Remote Control, QR-код и прямая ссылка `https://pragmenta.ai/c/<id>` |
@@ -110,8 +112,9 @@ prg
 
 ### Slash-команды и клавиши внутри TUI
 
-- Команды: `/usage` (`/limits`) · `/remote` · `/mode` · `/model` · `/effort` · `/workflow` · `/update` · `/chats` · `/cloud` · `/clear` · `/disconnect` · `/help` · `/exit`
-- Удобства ввода: автосворачивание больших вставок `[Pasted text #1 +N lines]`, выбор файлов через `@файл`, переключение прав `Shift+Tab`, раскрытие агентов `workflow` по `Ctrl+T`, история `↑/↓`, возврат черновика после `Ctrl+C` и фоновое уведомление о новых версиях (`PRAGMENTA_NO_UPDATE_CHECK=1` для отключения).
+- Интерактивные списки со стрелками (`Esc`/`Backspace` или `← Назад`): `/model` · `/effort` (`fast`/`high`/`max`) · `/mode` (`read`/`workspace`/`full`) · `/resume` (`/chats`) · `/folder` · `/queue`
+- Остальные команды: `/now [текст]` · `/usage` (`/limits`) · `/remote` · `/workflow` · `/update` · `/cloud` · `/clear` · `/disconnect` · `/help` · `/exit`
+- Удобства ввода: авторасширение поля (1..4 строки), автосворачивание больших вставок `[Pasted text #1 +N lines]`, бейджи вложений `[Image: ...]` и `[File: ...]` со ссылками, очередь сообщений во время работы (`Enter` в очередь, `Tab`/`Ctrl+Y`/`/now` отправить сейчас, `↑` вернуть из очереди, `Ctrl+X` убрать), `@файл`, `Shift+Tab` (права), `Ctrl+T` (`workflow`), `Ctrl+O` (детали), возврат черновика после `Ctrl+C` и автоматическое уведомление о новых версиях (`PRAGMENTA_NO_UPDATE_CHECK=1` для отключения).
 
 ---
 
