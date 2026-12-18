@@ -98,6 +98,7 @@ prg
 | `prg login [--name ...] [--mode read\|workspace\|full]` | Привязка устройства через QR-код / `PRAG-XXXX` и установка демона |
 | `prg -p "<запрос>" [--json] [--model ...] [--thread <id>]` | Неинтерактивный режим для скриптов и CI (чистый текст или NDJSON) |
 | `prg remote` | Статус Remote Control, QR-код и прямая ссылка `https://pragmenta.ai/c/<id>` |
+| `prg usage [--json]` | Шкалы 5-часовой и недельной квоты аккаунта со временем сброса по МСК |
 | `prg daemon install\|uninstall\|start\|stop\|status\|logs\|run` | Управление фоновой службой (`systemd` / `launchd` / Windows Service) |
 | `prg status [--json]` | Состояние авторизации, демона, туннеля и квоты аккаунта |
 | `prg doctor [--json]` | Диагностика сети, TLS/WSS, DPoP ключа, PTY, git, RAM/диска и графики терминала |
@@ -106,9 +107,10 @@ prg
 | `prg logout` | Остановка демона и удаление локальных ключей и токена |
 | `prg uninstall --yes` | Полное удаление службы, конфигурации и бинарника |
 
-### Slash-команды внутри TUI
+### Slash-команды и клавиши внутри TUI
 
-`/remote` · `/mode` · `/cloud` · `/model` · `/chats` · `/limits` · `/workflow` · `/clear` · `/disconnect` · `/help` · `/exit`
+- Команды: `/usage` (`/limits`) · `/remote` · `/mode` · `/model` · `/effort` · `/workflow` · `/chats` · `/cloud` · `/clear` · `/disconnect` · `/help` · `/exit`
+- Удобства ввода: автосворачивание больших вставок `[Pasted text #1 +N lines]`, выбор файлов через `@файл`, переключение прав `Shift+Tab`, раскрытие агентов `workflow` по `Ctrl+T`, история `↑/↓` и возврат черновика после `Ctrl+C`.
 
 ---
 
