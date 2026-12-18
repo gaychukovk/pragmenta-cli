@@ -58,7 +58,8 @@ try {
 
     $InstallDir = Join-Path $env:LOCALAPPDATA "Pragmenta\bin"
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-    $Target = Join-Path $InstallDir "pragmenta.exe"
+    $Target = Join-Path $InstallDir "prg.exe"
+    $AliasCmd = Join-Path $InstallDir "pragmenta.cmd"
 
     if (Test-Path $Target) {
         $OldTarget = "$Target.old"
@@ -66,6 +67,7 @@ try {
         Move-Item -Path $Target -Destination $OldTarget -Force -ErrorAction SilentlyContinue
     }
     Move-Item -Path $TmpBin -Destination $Target -Force
+    Set-Content -Path $AliasCmd -Value "@echo off`r`n`"%~dp0prg.exe`" %*" -Encoding Ascii
 
     # Add to User PATH idempotently
     $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -77,11 +79,11 @@ try {
         Write-Host "==> Добавлено в User PATH: $InstallDir" -ForegroundColor Cyan
     }
 
-    Write-Host "==> Установлено в $Target" -ForegroundColor Green
+    Write-Host "==> Установлено в $Target (алиас: pragmenta)" -ForegroundColor Green
     & $Target version
     Write-Host ""
     Write-Host "Следующий шаг (перезапустите терминал при необходимости):"
-    Write-Host "  pragmenta login" -ForegroundColor Cyan
+    Write-Host "  prg login" -ForegroundColor Cyan
     Write-Host ""
 }
 finally {

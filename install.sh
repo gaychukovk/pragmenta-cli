@@ -83,11 +83,13 @@ if [ -z "$INSTALL_DIR" ]; then
 fi
 
 mkdir -p "$INSTALL_DIR"
-TARGET="${INSTALL_DIR}/pragmenta"
+TARGET="${INSTALL_DIR}/prg"
+ALIAS_TARGET="${INSTALL_DIR}/pragmenta"
 chmod 0755 "${TMP_DIR}/${BIN_NAME}"
 mv "${TMP_DIR}/${BIN_NAME}" "$TARGET"
+ln -sf "$TARGET" "$ALIAS_TARGET" 2>/dev/null || true
 
-info "Установлено в ${TARGET}"
+info "Установлено в ${TARGET} (алиас: ${ALIAS_TARGET})"
 "$TARGET" version || true
 
 case ":${PATH}:" in
@@ -98,4 +100,4 @@ case ":${PATH}:" in
     ;;
 esac
 
-printf '\nСледующий шаг:\n  pragmenta login\n\n'
+printf '\nСледующий шаг:\n  prg login\n\n'
